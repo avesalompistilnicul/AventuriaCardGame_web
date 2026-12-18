@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Aventuria">
+  <meta name="theme-color" content="#3a0d0a">
+  <title>Aventuria Solo Helper</title>
+  <meta name="claude:search" content="A companion web app for playing the Aventuria card game's Adventure Mode solo with one or more heroes. It walks through each adventure step by step with narrated story text, takes the dice you roll at the table, sets up combats and tracks rounds, life, fate and doom. It also has a rules index, glossary and page-by-page rulebook viewer, styled like parchment with fantasy art.">
+  <link rel="apple-touch-icon" href="assets/art/app-icon.png">
+  <link rel="icon" href="assets/art/app-icon.png">
+  <link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body>
+  <header class="top">
+    <a href="#home" class="brand"><img src="assets/art/logo.webp" alt="The Dark Eye"><span>Aventuria</span></a>
+    <button class="quick-btn" data-act="quickRules" aria-label="Easily forgotten rules and glossary" title="Easily forgotten rules and glossary">!</button>
+  </header>
+  <main id="main"></main>
+  <nav id="nav" class="nav"></nav>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal" hidden></div>
+
+  <!-- data -->
+  <script src="js/data/heroes.js?v=5"></script>
+  <script src="js/data/rules.js?v=5"></script>
+  <script src="js/data/adventures.js?v=5"></script>
+  <script src="js/data/cards.js?v=5"></script>
+  <script src="js/data/howto.js?v=5"></script>
+  <script src="js/data/glossary.js?v=5"></script>
+  <script src="assets/manual/manual_text.js?v=5"></script>
+  <script src="js/data/narration.js?v=5"></script>
+  <!-- engine and views -->
+  <script src="js/state.js?v=5"></script>
+  <script src="js/ui.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+  <script src="js/narration.js?v=5"></script>
+  <script src="js/views/home.js?v=5"></script>
+  <script src="js/views/play.js?v=5"></script>
+  <script src="js/views/combat.js?v=5"></script>
+  <script src="js/views/heroes.js?v=5"></script>
+  <script src="js/views/rules.js?v=5"></script>
+  <script src="js/views/manual.js?v=5"></script>
+</body>
+</html>
