@@ -10,7 +10,7 @@
   function anaById(id) { return AV.CARD_ANATOMY.find(function (a) { return a.id === id; }); }
 
   // ------------------------------------------------------------------ links into the guide
-  // key: a card type id, or "ana:<id>" for a drawing.
+  // key: a card type id, or "ana:<id>" for a picture with its parts explained.
   AV.cardLink = function (key, label) {
     var t = typeById(key);
     return '<button type="button" class="rl cg-link" data-act="cards" data-k="' + esc(key) + '">' + esc(label || (t ? t.name : key === "ana:action" ? "Card anatomy" : key === "ana:henchman" ? "How to read an opponent card" : "Cards guide")) + "</button>";
@@ -30,36 +30,14 @@
     });
   };
 
-  // ------------------------------------------------------------------ drawings
+  // ------------------------------------------------------------------ pictures
   function n(l) { return '<i class="cg-n">' + l + "</i>"; }
-  var EX = '<span class="cg-ex" role="img" aria-label="exhaust">&#8635;</span>';
-  var MOCK = {
-    action: '<div class="mock m-black"><div class="m-pic">' + n("B") + '<span class="m-cost">4' + n("A") + '</span><span class="m-art">&#129683;</span></div>' +
-      '<div class="m-name">' + n("C") + "<span>Battle-Axe</span><span>DB" + n("D") + "</span></div>" +
-      '<div class="m-text"><p><span class="cg-c">1</span>, ' + EX + " : " + n("E") + "</p><p>Close attack: 1D6+4 damage " + n("F") + "</p>" +
-      '<div class="m-foot"><span>&#128481; Weapon ' + n("G") + "</span><span>" + n("H") + ' <span class="cg-c">A</span></span></div></div></div>',
-    hero: '<div class="mock m-blue"><div class="m-pic"><div class="m-vals"><span>8' + n("A") + "</span><span>12" + n("B") + "</span><span>9" + n("C") + '</span></div>' +
-      '<img src="assets/art/hero-layariel.webp" alt=""><span class="m-dodge">6' + n("D") + "</span></div>" +
-      '<div class="m-name"><span>Layariel Treelight</span><span>ES</span></div>' +
-      '<div class="m-text"><p><b>Basic Equipment: Throwing Knife</b> ' + n("E") + '<br><span class="cg-c">1</span>, ' + EX + " : Ranged attack: 1D6 damage</p>" +
-      "<p><b>Special Ability: Focus</b> " + n("F") + "<br>Once during the game, change your ranged attack die roll result into a 3.</p>" +
-      '<div class="m-foot"><span>Hero</span><span class="cg-c">A</span></div></div></div>',
-    henchman: '<div class="mock m-wide m-villain"><div class="m-text"><div class="m-name"><span>' + n("A") + " Loyal Bodyguard</span></div>" +
-      "<p><em>Human, Guard</em> " + n("B") + '</p><p class="m-grey">The two opponents on either side of this card receive +1 armor. ' + n("C") + "</p>" +
-      "<p>" + n("I") + " <b>1\u20134 = Attack:</b> \u2026<br><b>5\u201312 = Attack:</b> \u2026<br><b>13\u201317 = Nothing:</b> \u2026<br><b>18\u201320 = Flight:</b> \u2026</p>" +
-      "<p>" + n("J") + ' <b>4 Time Counters:</b> <span class="muted">only on some cards</span></p></div>' +
-      '<div class="m-side"><span>5' + n("D") + '</span><span class="big">15' + n("E") + "</span><span>\u2013" + n("F") + "</span><span>2" + n("G") + "</span><span>1" + n("H") + "</span></div></div>",
-    story: '<div class="mock m-blue m-adv"><div class="m-text"><div class="m-name"><span>' + n("A") + " Hero Action: Free Mother</span></div>" +
-      "<p><b>Open Coffer</b> " + n("B") + "</p><p>Any number of times " + n("C") + '</p><p><span class="cg-c">1</span>, <b class="skill">Craft</b> roll ' + n("D") + "</p>" +
-      "<p>" + n("E") + " Place 1 token per hero on this card. For every successful roll remove 1. When all are removed, turn this card over.</p></div>" +
-      '<div class="m-title">' + n("F") + " Wildenstein III</div></div>",
-    time: '<div class="mock m-blue m-adv"><div class="m-text"><div class="m-name"><span>' + n("A") + " Time Scale (Easy)</span></div>" +
-      "<p><b>Start with 8 Time Counters.</b> " + n("B") + "</p><p>" + n("C") + " <b>5, 3, 1:</b> Draw a new Henchman Card and place it to the right of the other opponents.</p>" +
-      "<p><b>0:</b> This turn the Kobold has twice as many actions as usual.</p></div>" + '<div class="m-title">' + n("D") + " Saving Silvana</div></div>",
-    special: '<div class="mock m-green"><div class="m-text"><div class="m-name"><span>' + n("A") + " Hypnotic Gaze</span></div>" +
-      "<p><em>Supernatural</em> " + n("B") + '</p><p class="m-tale">' + n("C") + " \u201cLook into my eyes\u2026\u201d</p>" +
-      "<p>" + n("D") + ' Every hero has to make a <b class="skill">Willpower</b> roll. If you fail, discard 1 card from your hand.</p></div></div>',
-  };
+  function pic(name, alt) { return '<img src="assets/cards/' + name + '.webp" alt="' + esc(alt || "") + '">'; }
+  function anaPic(a) {
+    return '<div class="cg-pic' + (a.marks ? " marked" : "") + '">' + pic(a.img, a.alt) + (a.marks || []).map(function (m) {
+      return '<i class="cg-n cg-mark" style="left:' + m[1] + "%;top:" + m[2] + '%">' + m[0] + "</i>";
+    }).join("") + "</div>";
+  }
 
   // ------------------------------------------------------------------ tabs
   function anatomyHtml() {
@@ -68,19 +46,20 @@
       return '<button class="btn tiny' + (x === a ? " primary" : "") + '" data-act="cardAna" data-k="' + x.id + '">' + esc(x.name) + "</button>";
     }).join("") + "</div>" +
       "<h4>" + esc(a.name) + "</h4><p>" + esc(a.intro) + "</p>" +
-      '<div class="cg-ana"><div class="cg-mock">' + MOCK[a.mock] + "</div><dl class=\"cg-parts\">" + a.parts.map(function (p) {
+      '<div class="cg-ana"><div class="cg-mock">' + anaPic(a) + "</div><dl class=\"cg-parts\">" + a.parts.map(function (p) {
         return "<div><dt>" + n(p[0]) + " " + esc(p[1]) + "</dt><dd>" + esc(p[2]) + "</dd></div>";
       }).join("") + "</dl></div>" +
       (a.note ? '<div class="tip">' + esc(a.note) + "</div>" : "") +
       '<p class="modal-links">' + AV.cardLink(a.type === "action" ? "permanent" : a.type, a.type === "action" ? "How Action Cards are played" : "When it is played") +
-      " " + AV.pageLink(a.page[0], a.page[1], "See the real card, " + AV.BOOKS[a.page[0]].short + " p." + a.page[1]) + " " + AV.ruleLink("summary", "All symbols, Adv p.24") + "</p>";
+      " " + AV.pageLink(a.page[0], a.page[1], "In the rulebook, " + AV.BOOKS[a.page[0]].short + " p." + a.page[1]) + " " + AV.ruleLink("summary", "All symbols, Adv p.24") + "</p>";
   }
 
   function typeHtml(t) {
     return '<details class="cg-type" data-t="' + t.id + '"' + (st.type === t.id ? " open" : "") + "><summary>" +
-      '<span class="cg-sw ' + (t.swatch || t.group) + '" aria-hidden="true">' + (t.swatch && t.swatch !== "back" ? "<i>1</i>" : "") + "</span>" +
+      '<span class="cg-th">' + (t.pics ? pic(t.pics[0]) : "") + "</span>" +
       "<span><b>" + esc(t.name) + '</b><span class="tiny muted">' + esc(t.sub) + "</span></span></summary>" +
-      '<div class="cg-body"><p><b>Looks like:</b> ' + esc(t.look) + '</p><p class="cg-when"><b>When:</b> ' + esc(t.when) + "</p>" +
+      '<div class="cg-body">' + (t.pics ? '<div class="cg-pics">' + t.pics.map(function (x) { return pic(x, t.name); }).join("") + "</div>" : "") +
+      '<p><b>Looks like:</b> ' + esc(t.look) + '</p><p class="cg-when"><b>When:</b> ' + esc(t.when) + "</p>" +
       "<p><b>How:</b></p><ol class=\"howto\">" + t.how.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" +
       "<p><b>Afterwards:</b> " + esc(t.after) + "</p>" +
       '<p class="modal-links">' + (t.ana ? AV.cardLink("ana:" + t.ana, "Anatomy") + " " : "") + t.rules.map(function (id) {
@@ -139,7 +118,7 @@
   // After a change of tab: start at the top, or at the card type that was asked for.
   function settle(root) {
     var t = st.tab === "types" && st.type && root.querySelector('.cg-type[data-t="' + st.type + '"]');
-    if (t) t.scrollIntoView({ block: "center" });
+    if (t) t.scrollIntoView({ block: "start" });
     else if (root.id === "modal") scrollBox(0);
   }
 
