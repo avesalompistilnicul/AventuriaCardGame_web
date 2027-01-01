@@ -53,6 +53,7 @@
         '<div class="reader-bar">' +
           '<button class="btn small reader-close" data-act="manualFull" data-on="0" aria-label="Exit full screen">&#10005; Close</button>' +
           prev + '<select data-change="manualPage" data-book="' + book + '">' + opts + "</select>" + next +
+          '<button class="btn small" data-act="cards">Cards</button>' +
           '<span class="zoom"><button class="btn tiny" data-act="zoom" data-d="-50" aria-label="Zoom out">&minus;</button>' +
           '<button class="btn tiny" data-act="zoom" data-d="50" aria-label="Zoom in">+</button></span>' +
         "</div>" +

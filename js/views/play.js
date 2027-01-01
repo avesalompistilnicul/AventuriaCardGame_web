@@ -76,7 +76,7 @@
     if (i === 0 && g.actIndex === 0 && g.stepIndex === 0 && g.log.length <= 3) {
       out += '<div class="instr"><b>Before you start:</b> each hero needs their Hero Deck (shuffled and set aside: it is not used in the narrative), ' +
         "40 life points and their Skill Card. The " + g.party.pool + " fate points are in the middle of the table. " +
-        AV.ruleLink("prepare-heroes") + " " + AV.ruleLink("no-deck-in-narrative") + "</div>";
+        AV.ruleLink("prepare-heroes") + " " + AV.ruleLink("no-deck-in-narrative") + " " + AV.cardLink("skill") + "</div>";
     }
     if (peek != null) out += '<div class="peek-note tiny">You are rereading an earlier step.</div>';
     out += renderStep(g, step, i, peek == null);
@@ -457,7 +457,7 @@
     }
     var html = '<section class="step current"><h3 class="victory">After a victory</h3>' + AV.narrBar(step.afterVictory) + '<div class="narr">' +
       step.afterVictory.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>";
-    html += '<div class="instr"><b>Reward:</b> ' + esc(step.reward) + " " + AV.ruleLink("rewards") + "</div>";
+    html += '<div class="instr"><b>Reward:</b> ' + esc(step.reward) + " " + AV.ruleLink("rewards") + " " + AV.cardLink("reward") + "</div>";
     if (!lastAct && step.next) {
       html += AV.ruleTip("victory-continue") +
         '<ul class="checks"><li>Heroes below 30 LP go up to 30 (not 40).</li><li>All fate points go back to the middle, including removed ones.</li>' +
@@ -523,7 +523,7 @@
   function rpSpent(x) { return x.rest + x.pray * 2 + (x.prepare ? 4 : 0) + x.practice + x.train; }
 
   function renderRespite(g) {
-    var html = '<section class="step current"><h3>Brief respite</h3>' + AV.ruleTip("respite") +
+    var html = '<section class="step current"><h3>Brief respite</h3>' + AV.ruleTip("respite") + "<p>" + AV.cardLink("training") + "</p>" +
       '<div class="row">Time Counters left after the combat: <button class="btn tiny" data-act="respTime" data-d="-1">&minus;</button><b>' +
       g.respite.time + '</b><button class="btn tiny" data-act="respTime" data-d="1">+</button></div>';
     html += g.heroIds.map(function (id) {

@@ -27,7 +27,7 @@ AV.actions = AV.actions || {};
   AV.ruleTip = function (id) {
     var r = AV.ruleById(id);
     if (!r) return "";
-    return '<div class="tip"><b>' + AV.esc(r.title) + ".</b> " + AV.esc(r.text) + " " + AV.ruleLink(id) + "</div>";
+    return '<div class="tip"><b>' + AV.esc(r.title) + ".</b> " + AV.cardText(r.text) + " " + AV.ruleLink(id) + "</div>";
   };
 
   AV.heroChip = function (id) {
@@ -105,9 +105,10 @@ AV.actions = AV.actions || {};
   // A how-to pop-up from AV.HOWTO, or any {title, what, how, rules} object.
   AV.howtoHtml = function (h, extra) {
     return '<div class="modal-head"><h3>' + AV.esc(h.title) + '</h3><button class="btn small" data-act="closeModal" aria-label="Close">&times;</button></div>' +
-      (h.what ? "<p>" + AV.esc(h.what) + "</p>" : "") +
+      (h.what ? "<p>" + AV.cardText(h.what) + "</p>" : "") +
       (extra || "") +
-      (h.how && h.how.length ? '<h4>How to do it</h4><ol class="howto">' + h.how.map(function (x) { return "<li>" + AV.esc(x) + "</li>"; }).join("") + "</ol>" : "") +
+      (h.how && h.how.length ? '<h4>How to do it</h4><ol class="howto">' + h.how.map(function (x) { return "<li>" + AV.cardText(x) + "</li>"; }).join("") + "</ol>" : "") +
+      (h.cards ? '<p class="modal-links"><b>Cards guide:</b> ' + h.cards.map(function (k) { return AV.cardLink(k); }).join(" ") + "</p>" : "") +
       (h.rules && h.rules.length ? '<p class="modal-links">' + h.rules.map(function (id) {
         var r = AV.ruleById(id);
         return r ? AV.ruleLink(id, r.title + " (" + AV.BOOKS[r.book].short + " p." + r.page + ")") : "";
@@ -124,6 +125,35 @@ AV.actions = AV.actions || {};
     if (a) AV.closeModal();
   }, true);
 
+  // ------------------------------------------------------------------ text size
+  // A factor for every font size in css/app.css (--ts). Kept on this device, apart from the saved game.
+  var TS_KEY = "aventuria-text-size";
+  var TS = [0.9, 1, 1.15, 1.3, 1.5, 1.75];
+  function textSize() {
+    var v = null;
+    try { v = Number(localStorage.getItem(TS_KEY)); } catch (e) { /* private mode */ }
+    return TS.indexOf(AV._ts || v) >= 0 ? AV._ts || v : 1;
+  }
+  function applyTextSize() { document.documentElement.style.setProperty("--ts", textSize()); }
+  applyTextSize();
+  function textSizeHtml() {
+    var cur = textSize(), i = TS.indexOf(cur);
+    return '<div class="modal-head"><h3>Text size</h3><button class="btn small" data-act="closeModal" aria-label="Close">&times;</button></div>' +
+      '<div class="ts-row"><button class="btn" data-act="setTextSize" data-v="' + TS[Math.max(0, i - 1)] + '"' + (i === 0 ? " disabled" : "") + ' aria-label="Smaller text">A&minus;</button>' +
+      '<b aria-live="polite">' + Math.round(cur * 100) + '%</b>' +
+      '<button class="btn" data-act="setTextSize" data-v="' + TS[Math.min(TS.length - 1, i + 1)] + '"' + (i === TS.length - 1 ? " disabled" : "") + ' aria-label="Larger text">A+</button></div>' +
+      "<p>This is how the story and the rules will look.</p>" +
+      '<p class="small muted">Saved on this device. Rulebook pages are pictures: use + and &minus; there to zoom.</p>' +
+      '<div class="btn-row modal-foot"><button class="btn ghost" data-act="setTextSize" data-v="1">Reset</button><button class="btn primary" data-act="closeModal">Done</button></div>';
+  }
+  AV.actions.textSize = function () { AV.openModal(textSizeHtml); };
+  AV.actions.setTextSize = function (el) {
+    AV._ts = Number(el.dataset.v);
+    try { localStorage.setItem(TS_KEY, AV._ts); } catch (e) { /* lasts until the page is closed */ }
+    applyTextSize();
+    AV.drawModal();
+  };
+
   // How to pick a random hero with a physical die.
   AV.randomHeroDice = function (ids) {
     var n = ids.length;
@@ -139,4 +169,4 @@ AV.actions = AV.actions || {};
     var rest = n * per < die ? ", reroll " + (n * per + 1 === die ? die : (n * per + 1) + "\u2013" + die) : "";
     return "Roll a D" + die + ": " + parts.join(", ") + rest + ".";
   };
-})();
+})();

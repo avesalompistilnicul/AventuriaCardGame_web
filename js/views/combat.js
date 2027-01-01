@@ -56,13 +56,14 @@
     return '<table class="atable">' + card.table.map(function (r) {
       var range = r[0] === r[1] ? r[0] : r[0] + "\u2013" + r[1];
       return '<tr class="' + (hit === r ? "hit" : "") + '"><td class="rng">' + range + "</td><td><b>" + esc(r[2]) + (r[4] ? " (" + KIND[r[4]].toLowerCase() + ")" : "") +
-        ":</b> " + esc(r[3]) + "</td></tr>";
+        ":</b> " + AV.cardText(r[3]) + "</td></tr>";
     }).join("") + "</table>" +
       (card.time ? card.time.map(function (t) { return '<p class="small"><b>At ' + t[0].join(", ") + " Time Counters:</b> " + esc(t[1]) + "</p>"; }).join("") : "");
   }
   function cardHtml(card, n) {
     return "<div class=\"vcard\"><div class=\"tiny muted\">" + esc(Array.isArray(card.keywords) ? card.keywords.join(", ") : card.keywords) + "</div>" +
-      statLine(card, n) + (card.special ? '<p class="small special">' + esc(card.special) + "</p>" : "") + tableHtml(card) + "</div>";
+      statLine(card, n) + (card.special ? '<p class="small special">' + esc(card.special) + "</p>" : "") + tableHtml(card) +
+      '<p class="modal-links">' + AV.cardLink("ana:henchman", "How to read this card") + "</p></div>";
   }
   function oppByKey(k) {
     if (k.indexOf("L:") === 0) return AV.LEADERS[k.slice(2)];
@@ -82,10 +83,10 @@
     var extra = '<div class="vcard">' + (h.limit ? '<p class="small"><b>Limit:</b> ' + esc(h.limit) + "</p>" : "") +
       (h.cost != null ? '<p class="small"><b>Cost:</b> ' + h.cost + " endurance</p>" : "") +
       (h.skill ? '<p class="small"><b>Roll:</b> ' + esc(h.skill) + "</p>" : "") +
-      (h.text ? "<p>" + esc(h.text) + "</p>" : "") + "</div>";
+      (h.text ? "<p>" + AV.cardText(h.text) + "</p>" : "") + "</div>";
     var base = AV.HOWTO["h-heroaction"];
     AV.openModal(function () {
-      return AV.howtoHtml({ title: "Hero action: " + name, what: null, how: base.how, rules: base.rules }, extra);
+      return AV.howtoHtml({ title: "Hero action: " + name, what: null, how: base.how, cards: base.cards, rules: base.rules }, extra);
     });
   };
 
@@ -116,9 +117,9 @@
       (ts ? '<ul class="plain tiny">' + ts.fx.map(function (e) { return "<li><b>" + e[0].join(", ") + ":</b> " + esc(e[1]) + "</li>"; }).join("") + "</ul>" : "");
 
     var items = [];
-    items.push(check(c, "time", "<b>1) Time Scale Card</b>: &ldquo;" + esc(step.timeScale) + "&rdquo;" + (AV.TIME_SCALES[step.timeScale] && AV.TIME_SCALES[step.timeScale].all ? "" : ", " + esc(g.difficulty) + " side") + ". " + AV.ruleLink("time-scale"), timeExtra));
+    items.push(check(c, "time", "<b>1) Time Scale Card</b>: &ldquo;" + esc(step.timeScale) + "&rdquo;" + (AV.TIME_SCALES[step.timeScale] && AV.TIME_SCALES[step.timeScale].all ? "" : ", " + esc(g.difficulty) + " side") + ". " + AV.ruleLink("time-scale") + " " + AV.cardLink("time"), timeExtra));
     step.place.forEach(function (p, i) {
-      items.push(check(c, "place" + i, esc(AV.fillText(p, g)), i === 0 ? AV.ruleLink("leader-card", "Leaders") + " " + AV.ruleLink("story-cards", "Story cards") : ""));
+      items.push(check(c, "place" + i, esc(AV.fillText(p, g)), i === 0 ? AV.ruleLink("leader-card", "Leaders") + " " + AV.ruleLink("story-cards", "Story cards") + " " + AV.cardLink("leader") + " " + AV.cardLink("story") : ""));
     });
     var leaders = leadersOf(step);
     if (leaders.length) {
@@ -130,7 +131,7 @@
         }).join("") + "</ul>"));
     }
     step.decks.forEach(function (d, i) {
-      items.push(check(c, "deck" + i, "<b>4) " + esc(d.name) + "</b> draw pile: " + esc(d.keywords), AV.ruleLink("special-cards")));
+      items.push(check(c, "deck" + i, "<b>4) " + esc(d.name) + "</b> draw pile: " + esc(d.keywords), AV.ruleLink("special-cards") + " " + AV.cardLink("special", d.name)));
     });
     var pool = AV.henchmenFor(step.henchmen.keywords);
     var hench = "<b>5) Henchmen</b>: " + esc(step.henchmen.text) + "<br>Threat value: " + n + " hero" + (n > 1 ? "es" : "") + " &times; " + step.threat.per +
@@ -142,7 +143,7 @@
     var henchList = '<details class="hl"><summary>Henchman cards that fit (' + pool.length + ")</summary><div class=\"chips\">" + pool.map(function (h) {
       return '<button class="btn tiny" data-act="showOpp" data-k="H:' + esc(h.name) + '">' + esc(h.name) + ' <span class="muted">TP ' + h.tp + "</span></button>";
     }).join("") + "</div></details>";
-    items.push(check(c, "hench", hench, henchList + AV.ruleLink("henchmen") + " " + AV.ruleLink("henchmen-example", "Example")));
+    items.push(check(c, "hench", hench, henchList + AV.ruleLink("henchmen") + " " + AV.ruleLink("henchmen-example", "Example") + " " + AV.cardLink("henchman")));
     items.push(check(c, "tokens", "<b>6) Tokens</b>: life point tokens on every villain, doom counters and adventure tokens nearby. " + AV.ruleLink("additional-prep")));
 
     var hands = g.heroIds.map(function (id) {
@@ -153,15 +154,15 @@
         (heir ? ", +2 of them from the Heir card" : "") + ")</span>" : "") +
         (h.items.length ? ' <span class="tag">' + esc(h.items.join(", ")) + "</span>" : "") + "</li>";
     }).join("");
-    items.push(check(c, "hand", "<b>7) Starting hands</b> (mulligan once as usual) " + AV.ruleLink("mulligan"), '<ul class="plain">' + hands + "</ul>"));
+    items.push(check(c, "hand", "<b>7) Starting hands</b> (mulligan once as usual) " + AV.ruleLink("mulligan") + " " + AV.cardLink("action", "Card anatomy"), '<ul class="plain">' + hands + "</ul>"));
 
-    var others = (step.others || []).map(function (k) { return '<p class="small">' + esc(AV.OTHER_CARDS[k]) + "</p>"; }).join("");
+    var others = (step.others || []).map(function (k) { return '<p class="small">' + AV.cardText(AV.OTHER_CARDS[k]) + "</p>"; }).join("");
     var rules = '<div class="card"><h3>This combat</h3>' +
       (step.heroActions.length ? "<p><b>Hero actions</b> (tap to read the card):</p><div class=\"chips\">" + heroActionButtons(step) + "</div>" : "") +
-      (step.extraRules || []).map(function (r) { return "<p>" + esc(r) + "</p>"; }).join("") + others +
+      (step.extraRules || []).map(function (r) { return "<p>" + AV.cardText(r) + "</p>"; }).join("") + others +
       '<p class="defeat"><b>Defeat:</b> ' + esc(step.defeat.text) + "</p>" +
       '<p class="victory"><b>Victory:</b> ' + esc(step.victoryText) + "</p>" +
-      "<p><b>Reward:</b> " + esc(step.reward) + "</p>" + AV.pageLink("adv", step.page, "Instructions on Adv p." + step.page) + "</div>";
+      "<p><b>Reward:</b> " + AV.cardText(step.reward) + "</p>" + AV.pageLink("adv", step.page, "Instructions on Adv p." + step.page) + "</div>";
 
     return '<section class="step current"><h3>Combat setup: ' + esc(step.title) + "</h3>" +
       '<p class="small muted">Tick each item as you lay it out. ' + AV.ruleLink("combat-prep", "Preparation order") + "</p>" +
@@ -226,7 +227,7 @@
         "<li>Resolve &ldquo;at the start of the turn&rdquo; effects.</li>" +
         "<li>Draw 2 cards each (empty draw pile: no reshuffle). " + AV.ruleLink("no-reshuffle") + "</li>" +
         "<li>Ready exhausted cards, also the adventure&rsquo;s.</li>" +
-        "<li>Play up to 2 endurance cards each. " + AV.ruleLink("endurance") + "</li></ul>" +
+        "<li>Play up to 2 endurance cards each. " + AV.ruleLink("endurance") + " " + AV.cardLink("endurance") + "</li></ul>" +
         '<div class="btn-row"><button class="btn primary" data-act="cNextPhase">Heroes ready &rarr; Hero turns</button></div>';
     }
     if (c.phase === 1) return heroTurnBody(g, c, step);
@@ -263,7 +264,8 @@
       (anyDown ? actionBtn("h-reanimate", "Reanimate a hero", "exhaust X endurance, D20 \u2264 X") : "") +
       actionBtn("h-end", "End the turn", "discard down to 7 cards");
     return '<ol class="turns">' + list + "</ol>" +
-      '<p class="turn-title"><b>' + esc(AV.heroName(cur)) + "&rsquo;s turn.</b> What " + esc(AV.heroName(cur)) + " can do (tap for how):</p>" + startNote +
+      '<p class="turn-title"><b>' + esc(AV.heroName(cur)) + "&rsquo;s turn.</b> What " + esc(AV.heroName(cur)) + " can do (tap for how):</p>" +
+      '<p class="small">Which card can I play now? ' + AV.cardLink("oneoff", "One-off") + " " + AV.cardLink("permanent", "Permanent") + " " + AV.cardLink("free", "Free action") + "</p>" + startNote +
       '<div class="act-grid">' + acts + "</div>" +
       '<div class="btn-row">' + (c.heroTurn > 0 ? '<button class="btn" data-act="cHeroTurn" data-d="-1">&larr; Previous hero</button>' : "") +
       (last ? '<button class="btn primary" data-act="cNextPhase">Opponents&rsquo; turn &rarr;</button>' :
@@ -296,7 +298,8 @@
       '<li><button class="link-btn" data-act="howto" data-k="o-target">Find the hero it targets.</button></li>' +
       '<li><button class="link-btn" data-act="howto" data-k="o-attack">Attacks always hit: the hero may dodge and use armor.</button></li>' +
       '<li><button class="link-btn" data-act="howto" data-k="o-other">Healing, leader actions, flight and the rest.</button></li></ol>' +
-      '<p class="tiny muted">A 1 gives the opponent one more action; a 20 ends its turn at once.</p>';
+      '<p class="tiny muted">A 1 gives the opponent one more action; a 20 ends its turn at once.</p>' +
+      '<p class="small">You can react with: ' + AV.cardLink("armor") + " " + AV.cardLink("free") + "</p>";
 
     var lead = leaders.length ? '<div class="opp-leaders">' + leaders.map(function (l) {
       return '<button class="act-btn" data-act="showOpp" data-k="L:' + l.key + '"><b>' + esc(l.card.name) + "</b>" +
@@ -325,7 +328,7 @@
         var isAttack = !!row[4];
         result = '<div class="opp-result">' +
           '<div class="tiny muted">' + esc(card.name) + " rolled " + roll + (roll === 1 ? " &middot; <b>it gets one more action</b>" : roll === 20 ? " &middot; <b>its turn ends after this</b>" : "") + "</div>" +
-          "<p><b>" + esc(row[2]) + (isAttack ? " (" + KIND[row[4]].toLowerCase() + ")" : "") + ":</b> " + esc(row[3]) + "</p>" +
+          "<p><b>" + esc(row[2]) + (isAttack ? " (" + KIND[row[4]].toLowerCase() + ")" : "") + ":</b> " + AV.cardText(row[3]) + "</p>" +
           '<div class="btn-row">' + (isAttack ? '<button class="btn small" data-act="howto" data-k="o-attack">How to resolve the attack</button>' :
             '<button class="btn small" data-act="howto" data-k="o-other">How to resolve it</button>') +
           (row[2] !== "Nothing" && /random|most|least|starting|chosen|Heir/i.test(row[3]) ? '<button class="btn small" data-act="howto" data-k="o-target">Which hero?</button>' : "") +
@@ -371,7 +374,7 @@
       return html;
     }
     var fx = AV.timeEffect(step.timeScale, g.difficulty, c.time);
-    html += '<div class="instr"><b>Time Scale at ' + c.time + ":</b> " + (fx ? esc(fx) : "nothing happens this round.") +
+    html += '<div class="instr"><b>Time Scale at ' + c.time + ":</b> " + (fx ? AV.cardText(fx) : "nothing happens this round.") +
       (c.time === 0 ? '<div class="tiny">With no counters left, the 0 effect happens every round.</div>' : "") + "</div>";
     var more = [];
     leaders.forEach(function (l) {

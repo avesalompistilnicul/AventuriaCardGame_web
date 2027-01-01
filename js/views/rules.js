@@ -6,7 +6,7 @@
 
   function ruleCard(r) {
     return '<div class="rule"><div class="rule-h"><b>' + esc(r.title) + "</b>" + AV.ruleLink(r.id) + "</div>" +
-      '<div class="small">' + esc(r.text) + "</div></div>";
+      '<div class="small">' + AV.cardText(r.text) + "</div></div>";
   }
   AV.ruleCard = ruleCard;
 
@@ -21,7 +21,7 @@
         var rel = g.rule && AV.ruleById(g.rule);
         return '<div class="rule gl" data-q="' + esc((g.term + " " + g.text).toLowerCase()) + '">' +
           '<div class="rule-h"><b>' + esc(g.term) + "</b>" + AV.pageLink(g.book, g.page) + "</div>" +
-          '<div class="small">' + esc(g.text) +
+          '<div class="small">' + AV.cardText(g.text) +
           (rel ? ' <span class="muted">See also: ' + AV.ruleLink(g.rule, rel.title) + "</span>" : "") +
           "</div></div>";
       }).join("") + '<p class="muted gl-none" hidden>No term matches. Try the full-text search in the Manuals tab.</p></div>';
@@ -43,7 +43,9 @@
     var q = (AV._ruleQuery || "").toLowerCase();
     var tabs = '<div class="seg"><button class="' + (tab === "forgotten" ? "on" : "") + '" data-act="rulesTab" data-t="forgotten">Easily forgotten</button>' +
       '<button class="' + (tab === "all" ? "on" : "") + '" data-act="rulesTab" data-t="all">All rules</button>' +
-      '<button class="' + (tab === "glossary" ? "on" : "") + '" data-act="rulesTab" data-t="glossary">Glossary</button></div>';
+      '<button class="' + (tab === "glossary" ? "on" : "") + '" data-act="rulesTab" data-t="glossary">Glossary</button>' +
+      '<button class="' + (tab === "cards" ? "on" : "") + '" data-act="rulesTab" data-t="cards">Cards</button></div>';
+    if (tab === "cards") return "<h2>Rules</h2>" + tabs + AV.cardsGuideHtml();
     var list;
     if (tab === "forgotten") {
       list = forgottenList();

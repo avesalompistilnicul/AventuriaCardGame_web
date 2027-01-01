@@ -1,5 +1,5 @@
 // Short explanations shown in pop-ups: what a thing is and how to do it at the table.
-// Each entry: title, what (one paragraph), how (list of steps), rules (rule ids for page links).
+// Each entry: title, what (one paragraph), how (list of steps), cards (Cards guide links), rules (rule ids for page links).
 window.AV = window.AV || {};
 
 AV.HOWTO = {
@@ -17,6 +17,7 @@ AV.HOWTO = {
       "A hero who has fate points may discard one to the middle to reroll; the new roll counts. Another hero may also pay the fate point for them. Heroes only get fate points from the adventure itself, so early on there may be none.",
       "In the narrative the adventure\u2019s own crit results replace the duel rule (no drawing or discarding cards for a 1 or a 20).",
     ],
+    cards: ["skill"],
     rules: ["skill-test", "skill-test-fate", "skill-test-crits"],
   },
 
@@ -31,6 +32,7 @@ AV.HOWTO = {
       "If the card has an \u201cIn an adventure\u201d box, use only that text.",
       "You can play as many cards as your endurance pays for, in any order, mixed with attacks.",
     ],
+    cards: ["ana:action", "oneoff", "permanent", "free"],
     rules: ["permanent-cards", "requirements", "targets-cards", "in-an-adventure"],
   },
   "h-attack": {
@@ -46,6 +48,7 @@ AV.HOWTO = {
       "Roll the damage dice and add the fixed value, subtract the opponent\u2019s armor, and take the rest off its LP.",
       "Opponent at 0 LP: it is defeated and you take 1 fate point. Henchmen go to the discard pile, leaders leave the game.",
     ],
+    cards: ["weapon", "spell", "hero"],
     rules: ["attack-steps", "one-attack-type", "attack-villains", "dodge", "fate-per-kill", "crit-success", "crit-failure"],
   },
   "h-heroaction": {
@@ -57,6 +60,7 @@ AV.HOWTO = {
       "Make the skill roll named on the card with a D20 against your skill value. Fate points can reroll it.",
       "On a success, do what the card says.",
     ],
+    cards: ["story"],
     rules: ["hero-actions", "story-cards"],
   },
   "h-fate": {
@@ -68,6 +72,7 @@ AV.HOWTO = {
       "Or reroll a failed attack or skill roll, yours or another hero\u2019s (not with a fate point gained from that same attack).",
       "In this app, tap \u201cspend\u201d under the hero to move the fate point back to the middle.",
     ],
+    cards: ["endurance"],
     rules: ["fate-duel", "fate-others"],
   },
   "h-free": {
@@ -77,6 +82,7 @@ AV.HOWTO = {
       "Free actions have their endurance cost written in white on a dark background. Play them any time, also in the opponents\u2019 turn, if you can pay.",
       "Your hero card\u2019s special ability can be used once per game, on your turn or the opponents\u2019 turn. Then turn the hero card over.",
     ],
+    cards: ["free", "hero"],
     rules: ["free-actions", "special-ability"],
   },
   "h-reanimate": {
@@ -89,6 +95,7 @@ AV.HOWTO = {
       "Healing of 5 or more LP at once (e.g. a Healing Potion) also works.",
       "A hero brought back stays out for the rest of this round and rejoins next round.",
     ],
+    cards: ["endurance"],
     rules: ["reanimation", "unconscious"],
   },
   "h-end": {
@@ -111,6 +118,7 @@ AV.HOWTO = {
       "Henchmen that came in during the last time phase do act now; only the ones arriving in this round\u2019s time phase wait.",
       "Each opponent does all its actions before the next one starts.",
     ],
+    cards: ["leader", "henchman"],
     rules: ["phase-opponents", "late-henchmen"],
   },
   "o-roll": {
@@ -123,6 +131,7 @@ AV.HOWTO = {
       "A 1: resolve the line, then the opponent gets one extra action (roll again).",
       "A 20: resolve the line, then this opponent\u2019s turn ends at once, even with actions left.",
     ],
+    cards: ["ana:henchman"],
     rules: ["opp-crit"],
   },
   "o-attack": {
@@ -136,6 +145,7 @@ AV.HOWTO = {
       "The hero loses the rest as LP. Cards like \u201cHidden Dagger\u201d can react now.",
       "An effect that says \u201closes LP\u201d instead of \u201csuffers damage\u201d ignores dodge and armor.",
     ],
+    cards: ["armor", "free"],
     rules: ["opp-attacks", "dodge", "armor"],
   },
   "o-target": {
@@ -160,6 +170,7 @@ AV.HOWTO = {
       "Flight: if all leaders are defeated, remove the henchman; otherwise nothing happens. Fleeing opponents give no fate point.",
       "Nothing: the opponent wastes the action.",
     ],
+    cards: ["special", "henchman"],
     rules: ["opp-healing", "fellow-warriors", "removed"],
   },
 };

@@ -28,14 +28,14 @@
       (h.art ? '<img class="hd-art" src="' + h.art + '" alt="">' : "") +
       '<h3>' + esc(h.name) + ' <span class="small muted">' + esc(h.title) + "</span></h3>" +
       '<p class="small">' + (h.custom ? "Copy the skill values from the hero\u2019s Skill Card once." : "Start values are filled in from the hero\u2019s Skill Card; change them if yours differ.") +
-        " The app uses them to work out the result of each skill test. " + AV.ruleLink("skill-test") + "</p>" +
+        " The app uses them to work out the result of each skill test. " + AV.ruleLink("skill-test") + " " + AV.cardLink("skill") + "</p>" +
       '<table class="skills"><thead><tr><th>Skill</th><th>Start</th><th>Raise</th><th>Now</th></tr></thead><tbody>' + rows + "</tbody></table>" +
       '<div class="row xp">Experience points to spend: <button class="btn tiny" data-act="xp" data-id="' + h.id + '" data-d="-1">&minus;</button><b>' + h.xp +
       '</b><button class="btn tiny" data-act="xp" data-id="' + h.id + '" data-d="1">+</button></div>' +
       '<p class="tiny muted">Raising a skill spends 1 XP when you have some; a skill can rise at most +4 over its start value. ' + AV.ruleLink("victory-end") + "</p>" +
       '<h3>Reward Cards noted</h3><ul class="plain">' + (rewards || '<li class="muted small">None yet</li>') + "</ul>" +
       '<div class="row"><input id="rewardName" placeholder="Reward Card name"><button class="btn small" data-act="rewardAdd" data-id="' + h.id + '">Note (1 XP)</button></div>' +
-      '<p class="tiny muted">Before each adventure you may add up to 3 noted Reward Cards to the deck, removing one card for each. ' + AV.ruleLink("campaign") + "</p>" +
+      '<p class="tiny muted">Before each adventure you may add up to 3 noted Reward Cards to the deck, removing one card for each. ' + AV.ruleLink("campaign") + " " + AV.cardLink("reward") + "</p>" +
       (h.custom ? '<div class="btn-row"><button class="btn ghost small" data-act="heroDelete" data-id="' + h.id + '">Delete this hero</button></div>' : "") +
       "</div>" +
       '<div class="card"><h3>Add a hero</h3><div class="row"><input id="newHero2" placeholder="Name"><button class="btn small" data-act="addHero2">Add</button></div></div>';

@@ -22,6 +22,7 @@
       cont +
       '<div class="btn-col"><a class="btn primary big" href="#setup">' + (g ? "Start a new adventure" : "Start an adventure") + "</a>" +
       '<a class="btn" href="#rules/forgotten">Easily forgotten rules</a>' +
+      '<a class="btn" href="#rules/cards">Cards guide</a>' +
       '<a class="btn" href="#manual">Read the rulebooks</a>' +
       '<a class="btn" href="#heroes">Heroes &amp; Hero Documents</a></div>' +
       '<p class="center small muted foot">Rules and art from the Aventuria rulebooks by Ulisses Spiele, bundled for personal use.</p>';
